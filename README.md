@@ -238,5 +238,5 @@ Organizer of an IT & AI study group (weekly, every Saturday) since 2026.01
 <!-- daily-repository-views -->
 <img src="https://komarev.com/ghpvc/?username=sngmng6506&label=Profile%20views&color=888888" alt="Profile views">
 
-<img src="https://raw.githubusercontent.com/sngmng6506/sngmng6506/231f3a700c56c3790fb6fd1e9b2ec460d539e9bc/views/daily.svg" alt="Daily profile views" width="100%">
+<img src="https://raw.githubusercontent.com/sngmng6506/sngmng6506/972871bacb2f294e14e9f623489820c9006a928f/views/daily.svg" alt="Daily profile views" width="100%">
 <!-- /daily-repository-views -->
