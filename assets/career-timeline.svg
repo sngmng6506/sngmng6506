@@ -1,33 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="864" height="196" viewBox="0 0 864 196" role="img" aria-labelledby="title desc">
-<title id="title">Career and education timeline</title>
-<desc id="desc">Hanwha Momentum: AI Engineer, 2024.12 – Present; Hanyang University: M.S. in AI, 2023.03 – 2025.02; The Catholic University of Korea: B.S. in Physics, 2016.03 – 2023.02</desc>
-<style>text{font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;fill:#24292f}.sub{fill:#57606a}.grid{stroke:#d0d7de}.track{fill:#f0f3f6}@media(prefers-color-scheme:dark){text{fill:#e6edf3}.sub{fill:#9da7b3}.grid{stroke:#30363d}.track{fill:#21262d}}</style>
-<text class="sub" x="347.0" y="16" font-size="12">2016</text>
-<path class="grid" d="M347.0 25V185" stroke-opacity=".65" stroke-dasharray="2 4"/>
-<text class="sub" x="436.6" y="16" font-size="12">2018</text>
-<path class="grid" d="M436.6 25V185" stroke-opacity=".65" stroke-dasharray="2 4"/>
-<text class="sub" x="526.3" y="16" font-size="12">2020</text>
-<path class="grid" d="M526.3 25V185" stroke-opacity=".65" stroke-dasharray="2 4"/>
-<text class="sub" x="615.9" y="16" font-size="12">2022</text>
-<path class="grid" d="M615.9 25V185" stroke-opacity=".65" stroke-dasharray="2 4"/>
-<text class="sub" x="705.5" y="16" font-size="12">2024</text>
-<path class="grid" d="M705.5 25V185" stroke-opacity=".65" stroke-dasharray="2 4"/>
-<text class="sub" x="795.2" y="16" font-size="12">2026</text>
-<path class="grid" d="M795.2 25V185" stroke-opacity=".65" stroke-dasharray="2 4"/>
-<circle cx="12" cy="48" r="4.5" fill="#e2844b"/>
-<text x="25" y="51" font-weight="650" font-size="15">Hanwha Momentum</text>
-<text class="sub" x="25" y="69" font-size="12">AI Engineer · 2024.12 – Present</text>
-<rect class="track" x="347" y="40" width="493" height="12" rx="6"/>
-<rect x="746.6" y="40" width="93.4" height="12" rx="6" fill="#e2844b"/>
-<circle cx="840.0" cy="46" r="5" fill="#e2844b" stroke="#fff" stroke-width="1.5"/>
-<circle cx="12" cy="103" r="4.5" fill="#4f92ce"/>
-<text x="25" y="106" font-weight="650" font-size="15">Hanyang University</text>
-<text class="sub" x="25" y="124" font-size="12">M.S. in AI · 2023.03 – 2025.02</text>
-<rect class="track" x="347" y="95" width="493" height="12" rx="6"/>
-<rect x="668.2" y="95" width="89.6" height="12" rx="6" fill="#4f92ce"/>
-<circle cx="12" cy="158" r="4.5" fill="#43a78d"/>
-<text x="25" y="161" font-weight="650" font-size="15">The Catholic University of Korea</text>
-<text class="sub" x="25" y="179" font-size="12">B.S. in Physics · 2016.03 – 2023.02</text>
-<rect class="track" x="347" y="150" width="493" height="12" rx="6"/>
-<rect x="354.5" y="150" width="313.7" height="12" rx="6" fill="#43a78d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="180" viewBox="0 0 864 180" role="img">
+<title>Work and education</title>
+<style>
+        text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#19232e}
+        .name{font-family:Georgia,"Times New Roman",serif;letter-spacing:-1.4px}
+        .muted{fill:#596777}.accent{fill:#226c89}.line{stroke:#d7dfe6}
+        .mesh{stroke:#276886;fill:none;stroke-linejoin:round}
+        @media(prefers-color-scheme:dark){
+          text{fill:#e6edf3}.muted{fill:#a7b4c2}.accent{fill:#81c8dc}
+          .line{stroke:#303943}.mesh{stroke:#83cbdf}
+        }</style>
+<path class="line" d="M0 1H864 M0 179H864"/>
+<path class="line" d="M9 38v104" stroke-width="1.5"/>
+<circle class="accent" cx="9" cy="38" r="9" opacity=".13"/>
+<circle class="accent" cx="9" cy="38" r="4.7"/>
+<text x="30" y="44" font-size="18" font-weight="600">Hanwha Momentum</text>
+<text class="muted" x="392" y="44" font-size="16">AI Engineer</text>
+<text class="muted" text-anchor="end" x="861" y="44" font-size="16" style="font-variant-numeric:tabular-nums">2024.12 – Present</text>
+<circle class="muted" cx="9" cy="90" r="3.2"/>
+<text x="30" y="96" font-size="18" font-weight="600">Hanyang University</text>
+<text class="muted" x="392" y="96" font-size="16">M.S. in AI</text>
+<text class="muted" text-anchor="end" x="861" y="96" font-size="16" style="font-variant-numeric:tabular-nums">2023.03 – 2025.02</text>
+<circle class="muted" cx="9" cy="142" r="3.2"/>
+<text x="30" y="148" font-size="18" font-weight="600">The Catholic University of Korea</text>
+<text class="muted" x="392" y="148" font-size="16">B.S. in Physics</text>
+<text class="muted" text-anchor="end" x="861" y="148" font-size="16" style="font-variant-numeric:tabular-nums">2016.03 – 2023.02</text>
 </svg>
