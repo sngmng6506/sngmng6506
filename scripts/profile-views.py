@@ -72,7 +72,7 @@ def sample_time(record: dict) -> datetime:
     return at.astimezone(KST)
 
 
-def render(history: list[dict], today: datetime) -> str:
+def render(history: list[dict], today: datetime, mobile: bool = False) -> str:
     days, estimated = daily_views(history)
     end = today.astimezone(KST).date() - timedelta(days=1)
     first = end - timedelta(days=DAYS - 1)
@@ -80,8 +80,12 @@ def render(history: list[dict], today: datetime) -> str:
         first = max(first, min(end, sample_time(history[0]).date()))
     rows = [first + timedelta(days=i) for i in range((end - first).days + 1)]
     values = [days.get(d.isoformat()) for d in rows]
-    left, right, top, bottom = 34, 842, 48, 143
+    width, height = (360, 200) if mobile else (840, 212)
     maximum = max([1] + [v for v in values if v is not None])
+
+    left = max(27, 9 * len(str(maximum)) + 8)
+    right, top, bottom = width - 22, 77, height - 30
+    radius = min(3.1, .35 * (right - left) / max(1, len(rows) - 1))
 
     def x(i):
         return left + i * (right - left) / max(1, len(rows) - 1)
@@ -102,19 +106,19 @@ def render(history: list[dict], today: datetime) -> str:
         kind = "estimate" if key in estimated else "dot"
         note = " · Split estimate" if key in estimated else ""
         marks.append(
-            f'<circle cx="{x(i):.2f}" cy="{y(value):.2f}" r="3.1" class="{kind}">'
+            f'<circle cx="{x(i):.2f}" cy="{y(value):.2f}" r="{radius:.2f}" class="{kind}">'
             f'<title>{key} · {value}{note}</title></circle>'
         )
-    ticks = min(7, len(rows))
+    ticks = min(4 if mobile else 7, len(rows))
     for j in range(ticks):
         i = round(j * (len(rows) - 1) / max(1, ticks - 1))
-        labels.append(f'<text x="{x(i):.2f}" y="166" text-anchor="middle">{rows[i]:%m/%d}</text>')
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="864" height="182" viewBox="0 0 864 182" role="img" aria-labelledby="title desc">
+        labels.append(f'<text x="{x(i):.2f}" y="{bottom+21}" text-anchor="middle">{rows[i]:%m/%d}</text>')
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">
 <title id="title">Daily profile views · KST</title>
 <desc id="desc">Changes between first daily counter samples, labelled by the starting date in Korea. Hollow dots split a two-day total. Missing data breaks the line.</desc>
 <style>
-text{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;font-size:13px;fill:#596777}}
-.heading{{font-size:16px;font-weight:600;fill:#34475a}}
+text{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;font-size:{13 if mobile else 14}px;fill:#596777}}
+.heading{{font-size:16px;font-weight:600;fill:#596777}}
 .grid{{stroke:#d8dee4;stroke-width:1}}
 .line{{fill:none;stroke:#307b96;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}}
 .dot{{fill:#307b96;stroke:#fff;stroke-width:1}}
@@ -122,13 +126,13 @@ text{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;fon
 .missing{{stroke:#89939e;stroke-width:2;stroke-linecap:round}}
 @media(prefers-color-scheme:dark){{text{{fill:#a7b4c2}}.heading{{fill:#d1d9e0}}.grid{{stroke:#30363d}}.line{{stroke:#81c8dc}}.dot{{fill:#81c8dc;stroke:#0d1117}}.estimate{{fill:#0d1117;stroke:#81c8dc}}}}
 </style>
-<text x="20" y="21" class="heading">Daily profile views</text>
-<circle cx="236" cy="17" r="3.1" class="estimate"/><text x="246" y="21">Split estimate</text>
-<path d="M351 17h5" class="missing"/><text x="364" y="21">No data</text>
-<text x="844" y="21" text-anchor="end">{first:%Y-%m-%d} – {end:%Y-%m-%d} · KST</text>
+<text x="2" y="23" class="heading">Daily profile views</text>
+<text x="{width-3}" y="23" text-anchor="end">{first:%m/%d} – {end:%m/%d} · KST</text>
+<circle cx="7" cy="47" r="3.5" class="estimate"/><text x="18" y="52">Split estimate</text>
+<path d="M{161 if mobile else 187} 47h6" class="missing"/><text x="{175 if mobile else 201}" y="52">No data</text>
 <path d="M{left} {top}H{right}" class="grid" stroke-dasharray="2 4"/>
 <path d="M{left} {bottom}H{right}" class="grid"/>
-<text x="25" y="{top+4}" text-anchor="end">{maximum}</text><text x="25" y="{bottom+4}" text-anchor="end">0</text>
+<text x="{left-6}" y="{top+4}" text-anchor="end">{maximum}</text><text x="{left-6}" y="{bottom+4}" text-anchor="end">0</text>
 <path d="{' '.join(path)}" class="line"/>{''.join(marks)}{''.join(labels)}
 </svg>
 """
@@ -149,6 +153,7 @@ def main() -> None:
     if collect:
         HISTORY.write_text(json.dumps(history, indent=1) + "\n")
     GRAPH.write_text(graph)
+    GRAPH.with_name("daily-mobile.svg").write_text(render(history, now, mobile=True))
     print(f"collected={collect} entries={len(history)} latest_total={history[-1]['total'] if history else None}")
 
 

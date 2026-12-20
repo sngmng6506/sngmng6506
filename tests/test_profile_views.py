@@ -77,7 +77,20 @@ class ProfileViewTests(unittest.TestCase):
                     views.main()
                     fetch.assert_not_called()
                 self.assertEqual(h.read_bytes(), before)
-                ET.parse(g)
+                desktop = ET.parse(g)
+                mobile = ET.parse(g.with_name("daily-mobile.svg"))
+                self.assertEqual(mobile.getroot().get("width"), "360")
+                self.assertEqual(desktop.getroot().get("width"), "840")
+
+    def test_mobile_chart_preserves_values_and_missing_days(self):
+        history = [sample(1, 5), sample(2, 7), sample(4, 12), sample(7, 19)]
+        today = datetime(2026, 12, 7, tzinfo=views.KST)
+        desktop = graph(history, 7)
+        mobile = ET.fromstring(views.render(history, today, mobile=True))
+        marks = ".//{*}*[@class]/{*}title"
+        self.assertEqual(len(mobile.findall(marks)), 6)
+        self.assertEqual([m.text for m in mobile.findall(marks)],
+                         [m.text for m in desktop.findall(marks)])
 
 
 if __name__ == "__main__":

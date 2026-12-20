@@ -67,10 +67,10 @@ def portfolio(home):
 
 
 def picture(asset, alt, href):
-    mobile = f"https://raw.githubusercontent.com/sngmng6506/sngmng6506/main/assets/{asset}-mobile.svg?v=3"
+    mobile = f"https://raw.githubusercontent.com/sngmng6506/sngmng6506/main/assets/{asset}-mobile.svg?v=4"
     return (f'<a href="{href}"><picture>'
-            f'<source media="(max-width: 640px)" srcset="{mobile}">'
-            f'<img src="assets/{asset}.svg?v=3" alt="{html.escape(alt, quote=True)}" width="100%">'
+            f'<source media="(max-width: 560px), (min-width: 768px) and (max-width: 960px)" srcset="{mobile}">'
+            f'<img src="assets/{asset}.svg?v=4" alt="{html.escape(alt, quote=True)}" width="100%">'
             '</picture></a>')
 
 
@@ -84,9 +84,9 @@ def summary(data, views):
         START,
         picture("profile-header", identity, SITE),
         "",
-        '<p><a href="https://sngmng6506.github.io/">Website</a> · '
-        '<a href="https://lifes-ng.tistory.com/">Tistory</a> · '
-        '<a href="https://velog.io/@sngmng6506/posts">Velog</a> · '
+        '<p><a href="https://sngmng6506.github.io/">Website</a>&ensp;·&ensp;'
+        '<a href="https://lifes-ng.tistory.com/">Tistory</a>&ensp;·&ensp;'
+        '<a href="https://velog.io/@sngmng6506/posts">Velog</a>&ensp;·&ensp;'
         '<a href="https://www.linkedin.com/in/sangmyeong-lee-a6a202268/">LinkedIn</a></p>',
         "",
         picture("career-timeline", career, SITE + "#timeline"),
@@ -108,8 +108,8 @@ def svg_start(width, height, title):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img">',
         f'<title>{html.escape(title)}</title>',
         """<style>
-        text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#19232e}
-        .name{font-family:Georgia,"Times New Roman",serif;letter-spacing:-1.4px}
+        text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#1f2933}
+        .name{font-weight:650;letter-spacing:-.7px}
         .muted{fill:#596777}.accent{fill:#226c89}.line{stroke:#d7dfe6}
         .mesh{stroke:#276886;fill:none;stroke-linejoin:round}
         @media(prefers-color-scheme:dark){
@@ -128,46 +128,46 @@ def surface():
 
     paths = []
     for direction in range(2):
-        for i in range(25):
-            t = i / 24
+        for i in range(19):
+            t = i / 18
             pts = [point(t, j / 48) if direction else point(j / 48, t)
                    for j in range(49)]
             paths.append(f'<path opacity="{.26 if direction else .72}" d="M{" ".join(pts)}"/>')
-    return '<g class="mesh" stroke-width=".92">' + "\n".join(paths) + "</g>"
+    return '<g class="mesh" stroke-width="1.18">' + "\n".join(paths) + "</g>"
 
 
 def header(data, mobile=False):
     name, role, focus, _, _ = data
-    width, height = (440, 116) if mobile else (864, 158)
+    width, height = (360, 88) if mobile else (840, 100)
     svg = svg_start(width, height, f"{name} · {role} · {focus}")
-    transform = "translate(304 0) scale(.41)" if mobile else "translate(520 0)"
+    transform = "translate(263 0) scale(.29)" if mobile else "translate(636 -7) scale(.625)"
     svg.extend([
         f'<g transform="{transform}">{surface()}</g>',
-        f'<text class="name" x="0" y="{42 if mobile else 62}" font-size="{36 if mobile else 53}">{html.escape(name)}</text>',
-        f'<text class="accent" x="2" y="{74 if mobile else 101}" font-size="{19 if mobile else 22}" font-weight="600">{html.escape(role)}</text>',
-        f'<text class="muted" x="2" y="{100 if mobile else 131}" font-size="{16 if mobile else 18}">{html.escape(focus)}</text>',
+        f'<text class="name" x="0" y="{28 if mobile else 34}" font-size="{26 if mobile else 34}">{html.escape(name)}</text>',
+        f'<text class="accent" x="1" y="{56 if mobile else 65}" font-size="{16 if mobile else 18}" font-weight="600">{html.escape(role)}</text>',
+        f'<text class="muted" x="1" y="{79 if mobile else 90}" font-size="{14 if mobile else 16}">{html.escape(focus)}</text>',
         "</svg>",
     ])
     return "\n".join(svg) + "\n"
 
 
 def career_timeline(entries, mobile=False):
-    width, spacing = (440, 76) if mobile else (864, 52)
-    height = 24 + spacing * len(entries)
+    width, spacing = (360, 58) if mobile else (840, 42)
+    height = (14 if mobile else 12) + spacing * len(entries)
     svg = svg_start(width, height, "Work and education")
     svg.append(f'<path class="line" d="M0 1H{width} M0 {height-1}H{width}"/>')
-    first = 37 if mobile else 38
-    svg.append(f'<path class="line" d="M9 {first}v{(len(entries)-1)*spacing}" stroke-width="1.5"/>')
+    first = 25 if mobile else 27
+    svg.append(f'<path class="line" d="M7 {first}v{(len(entries)-1)*spacing}" stroke-width="1.5"/>')
     for i, entry in enumerate(entries):
         y = first + i * spacing
         active = entry["dates"].endswith("Present")
         if active:
-            svg.append(f'<circle class="accent" cx="9" cy="{y}" r="9" opacity=".13"/>')
-        svg.append(f'<circle class="{"accent" if active else "muted"}" cx="9" cy="{y}" r="{4.7 if active else 3.2}"/>')
-        svg.append(f'<text x="30" y="{y+6}" font-size="{20 if mobile else 18}" font-weight="600">{html.escape(entry["institution"])}</text>')
-        sub_x, sub_y = (30, y+31) if mobile else (392, y+6)
-        svg.append(f'<text class="muted" x="{sub_x}" y="{sub_y}" font-size="16">{html.escape(entry["qualifier"])}</text>')
-        svg.append(f'<text class="muted" text-anchor="end" x="{width-3}" y="{sub_y}" font-size="16" style="font-variant-numeric:tabular-nums">{html.escape(entry["dates"])}</text>')
+            svg.append(f'<circle class="accent" cx="7" cy="{y}" r="7" opacity=".13"/>')
+        svg.append(f'<circle class="{"accent" if active else "muted"}" cx="7" cy="{y}" r="{3.8 if active else 2.8}"/>')
+        svg.append(f'<text x="24" y="{y+5}" font-size="16" font-weight="600">{html.escape(entry["institution"])}</text>')
+        sub_x, sub_y = (24, y+26) if mobile else (380, y+5)
+        svg.append(f'<text class="muted" x="{sub_x}" y="{sub_y}" font-size="{14 if mobile else 15}">{html.escape(entry["qualifier"])}</text>')
+        svg.append(f'<text class="muted" text-anchor="end" x="{width-3}" y="{sub_y}" font-size="{14 if mobile else 15}" style="font-variant-numeric:tabular-nums">{html.escape(entry["dates"])}</text>')
     return "\n".join([*svg, "</svg>", ""])
 
 
@@ -193,8 +193,8 @@ def chart(snapshot, today, mobile=False):
     max_count = max(sum(counts[m, source] for source in sources) for m in months)
     total = sum(counts.values())
     totals = {source: sum(counts[m, source] for m in months) for source in sources}
-    width, height = (480, 202) if mobile else (864, 202)
-    left, right, baseline, plot_height = 20, width - 20, 169, 106
+    width, height = (360, 200) if mobile else (840, 212)
+    left, right, baseline, plot_height = 3, width - 3, height - 30, height - 112
     step = (right - left) / len(months)
     bar_width = min(42, step * 0.64)
     colors = {"tistory": "#307b96", "velog": "#90b8c6"}
@@ -205,17 +205,17 @@ def chart(snapshot, today, mobile=False):
         '<title id="title">Monthly writing activity</title>',
         f'<desc id="desc">{total} recorded posts, {first_month:%Y-%m} to {latest_month:%Y-%m}; '
         f'{totals["tistory"]} Research Notes and {totals["velog"]} Engineering Notes.</desc>',
-        '<style>text{font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;fill:#57606a}'
+        '<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#596777}'
         '@media(prefers-color-scheme:dark){text{fill:#adbac7}}</style>',
-        f'<text x="20" y="21" font-size="16" font-weight="600">{total} recorded posts</text>',
-        f'<text x="{right}" y="20" font-size="12" text-anchor="end">{first_month:%Y-%m} – {latest_month:%Y-%m}</text>',
-        f'<circle cx="24" cy="39" r="5" fill="{colors["tistory"]}"/>',
-        f'<text x="37" y="43" font-size="12">Research Notes · {totals["tistory"]}</text>',
-        f'<circle cx="229" cy="39" r="5" fill="{colors["velog"]}"/>',
-        f'<text x="242" y="43" font-size="12">Engineering Notes · {totals["velog"]}</text>',
+        f'<text x="2" y="23" font-size="16" font-weight="600">{total} posts</text>',
+        f'<text x="{right}" y="23" font-size="{13 if mobile else 14}" text-anchor="end">{first_month:%Y-%m} – {latest_month:%Y-%m}</text>',
+        f'<circle cx="7" cy="47" r="4" fill="{colors["tistory"]}"/>',
+        f'<text x="18" y="52" font-size="{13 if mobile else 14}">Research Notes · {totals["tistory"]}</text>',
+        f'<circle cx="{164 if mobile else 190}" cy="47" r="4" fill="{colors["velog"]}"/>',
+        f'<text x="{175 if mobile else 201}" y="52" font-size="{13 if mobile else 14}">Engineering Notes · {totals["velog"]}</text>',
         f'<path d="M{left} {baseline}H{right}" stroke="#8c959f" stroke-opacity=".4"/>',
     ]
-    stride = max(1, (len(months) + 11) // 12)
+    stride = max(1, math.ceil((41 if mobile else 44) / step))
     for i, month in enumerate(months):
         year, month_no = divmod(month, 12)
         x = left + step * (i + 0.5)
@@ -231,12 +231,11 @@ def chart(snapshot, today, mobile=False):
                     f'<rect x="{x-bar_width/2:.2f}" y="{y:.2f}" width="{bar_width:.2f}" '
                     f'height="{h:.2f}" rx="2" fill="{colors[source]}"/>'
                 )
-        if n and step >= 28:
-            lines.append(f'<text x="{x:.2f}" y="{y-5:.2f}" font-size="12" text-anchor="middle">{n}</text>')
-        if i % stride == 0 or (month_no == 0 and step >= 32):
-            lines.append(f'<text x="{x:.2f}" y="183" font-size="12" text-anchor="middle">{MONTHS[month_no]}</text>')
-            if month_no == 0 or i == 0:
-                lines.append(f'<text x="{x:.2f}" y="197" font-size="10" text-anchor="middle">{year}</text>')
+        if n and step >= 23:
+            lines.append(f'<text x="{x:.2f}" y="{y-7:.2f}" font-size="{13 if mobile else 14}" text-anchor="middle">{n}</text>')
+        if i % stride == 0:
+            tick = min(max(x, 17), width - 17)
+            lines.append(f'<text x="{tick:.2f}" y="{baseline+21}" font-size="{13 if mobile else 14}" text-anchor="middle">{MONTHS[month_no]}</text>')
         lines.append("</g>")
     return "\n".join([*lines, "</svg>", ""])
 
