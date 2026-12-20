@@ -1,21 +1,17 @@
 <!-- portfolio-summary -->
-# Sangmyeong Lee
+<a href="https://sngmng6506.github.io/"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/sngmng6506/sngmng6506/main/assets/profile-header-mobile.svg"><img src="assets/profile-header.svg" alt="Sangmyeong Lee — Applied AI Engineer @ Hanwha Momentum — Industrial AI · Trustworthy Machine Learning" width="100%"></picture></a>
 
-**Applied AI Engineer @ Hanwha Momentum**
-
-Industrial AI · Trustworthy Machine Learning
-
-[Website](https://sngmng6506.github.io/) · [Research Notes](https://lifes-ng.tistory.com/) · [Engineering Notes](https://velog.io/@sngmng6506/posts) · [LinkedIn](https://www.linkedin.com/in/sangmyeong-lee-a6a202268/)
+<p align="center">
+<a href="https://sngmng6506.github.io/"><strong>Website ↗</strong></a> &nbsp;·&nbsp; <a href="https://lifes-ng.tistory.com/">Research Notes</a> &nbsp;·&nbsp; <a href="https://velog.io/@sngmng6506/posts">Engineering Notes</a> &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/sangmyeong-lee-a6a202268/">LinkedIn</a>
+</p>
 
 ## Timeline
 
-- **[Hanwha Momentum](https://sngmng6506.github.io/#hanwha-momentum)** · AI Engineer · 2024.12 – Present
-- **[Hanyang University](https://sngmng6506.github.io/education.html#hanyang-ms)** · M.S. in AI · 2023.03 – 2025.02
-- **[The Catholic University of Korea](https://sngmng6506.github.io/education.html#catholic-university-bs)** · B.S. in Physics · 2016.03 – 2023.02
+<a href="https://sngmng6506.github.io/#timeline"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/sngmng6506/sngmng6506/main/assets/career-timeline-mobile.svg"><img src="assets/career-timeline.svg" alt="Hanwha Momentum: AI Engineer, 2024.12 – Present; Hanyang University: M.S. in AI, 2023.03 – 2025.02; The Catholic University of Korea: B.S. in Physics, 2016.03 – 2023.02" width="100%"></picture></a>
 
 ## Writing Activity
 
-[![Monthly posts from Research Notes and Engineering Notes](assets/writing-activity.svg)](https://sngmng6506.github.io/#writing-activity)
+<a href="https://sngmng6506.github.io/#writing-activity"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/sngmng6506/sngmng6506/main/assets/writing-activity-mobile.svg"><img src="assets/writing-activity.svg" alt="Monthly posts from Research Notes and Engineering Notes" width="100%"></picture></a>
 
 ## Profile Views
 
