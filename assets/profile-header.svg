@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="162" viewBox="0 0 864 162" role="img" aria-labelledby="title desc">
+<title id="title">Sangmyeong Lee</title><desc id="desc">Applied AI Engineer @ Hanwha Momentum. Industrial AI · Trustworthy Machine Learning.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#152630"/><stop offset="1" stop-color="#193a41"/></linearGradient>
+  <linearGradient id="accent"><stop stop-color="#81dbbd"/><stop offset="1" stop-color="#e6b375"/></linearGradient>
+  <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#b8e0d8" stroke-opacity=".065"/></pattern>
+  <clipPath id="clip"><rect width="864" height="162" rx="12"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+<rect width="864" height="162" fill="url(#bg)"/>
+<rect x="618" width="246" height="162" fill="url(#grid)"/>
+<g stroke="#82d9c0" fill="none" stroke-width="1.2">
+<path d="M624 125C663 125 679 31 728 31S790 109 864 53" opacity=".42"/>
+<path d="M624 136C672 136 687 57 728 57S796 122 864 76" opacity=".7"/>
+<path d="M624 146C678 146 701 82 728 82S803 139 864 102" opacity=".42"/>
+<path d="M728 12V150" stroke-dasharray="3 5" opacity=".3"/>
+</g>
+<g fill="#b7f6da"><circle cx="728" cy="31" r="3"/><circle cx="728" cy="57" r="3.5"/><circle cx="728" cy="82" r="3"/></g>
+<rect x="30" y="29" width="4" height="100" rx="2" fill="url(#accent)"/>
+<g font-family="system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+<text x="51" y="62" font-size="37" font-weight="700" fill="#f4f8f7">Sangmyeong Lee</text>
+<text x="52" y="96" font-size="18" font-weight="550" fill="#dcece8">Applied AI Engineer @ Hanwha Momentum</text>
+<text x="52" y="122" font-size="15" fill="#a8d9ce">Industrial AI · Trustworthy Machine Learning</text>
+</g></g></svg>
