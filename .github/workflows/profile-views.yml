@@ -73,12 +73,12 @@ jobs:
         continue-on-error: true
         run: python scripts/sync-profile.py
 
-      - name: Save README and writing chart
+      - name: Save README and profile graphics
         working-directory: profile
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md assets/writing-activity.svg
+          git add README.md assets/writing-activity.svg assets/profile-header.svg assets/career-timeline.svg assets/profile-header-mobile.svg assets/career-timeline-mobile.svg assets/writing-activity-mobile.svg
           if ! git diff --cached --quiet; then
             git commit -m "Refresh profile activity dashboard"
             git pull --rebase origin main
