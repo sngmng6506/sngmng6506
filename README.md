@@ -13,7 +13,7 @@
 <!-- daily-repository-views -->
 <img src="https://komarev.com/ghpvc/?username=sngmng6506&label=Profile%20views&color=888888" alt="Profile views">
 
-<img src="https://raw.githubusercontent.com/sngmng6506/sngmng6506/535f96425f03fbd0e8b2440f3e8e2d6edff853ab/views/daily.svg" alt="Daily profile views" width="100%">
+<picture><source media="(max-width: 560px), (min-width: 768px) and (max-width: 960px)" srcset="https://raw.githubusercontent.com/sngmng6506/sngmng6506/02f602560a40c109e25316f7a4c1577533151ddc/views/daily-mobile.svg"><img src="https://raw.githubusercontent.com/sngmng6506/sngmng6506/02f602560a40c109e25316f7a4c1577533151ddc/views/daily.svg" alt="Daily profile views" width="100%"></picture>
 <!-- /daily-repository-views -->
 
 </details>
