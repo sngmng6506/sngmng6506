@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/profile-views.yml', 'scripts/profile-views.py']
+    paths: ['.github/workflows/profile-views.yml', 'scripts/profile-views.py', 'scripts/sync-profile.py']
 
 permissions:
   contents: write
@@ -68,14 +68,19 @@ jobs:
 
           p.write_text(text)
 
-      - name: Save README link
+      - name: Refresh portfolio summary and writing activity
+        working-directory: profile
+        continue-on-error: true
+        run: python scripts/sync-profile.py
+
+      - name: Save README and writing chart
         working-directory: profile
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md
+          git add README.md assets/writing-activity.svg
           if ! git diff --cached --quiet; then
-            git commit -m "Update daily profile views graph"
+            git commit -m "Refresh profile activity dashboard"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
