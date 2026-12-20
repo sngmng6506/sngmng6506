@@ -82,9 +82,8 @@ def summary(data, views):
     )
     return "\n".join([
         START,
-        picture("profile-header", identity, SITE),
-        "",
-        '<p><a href="https://sngmng6506.github.io/">Website</a>&ensp;·&ensp;'
+        "<p>" + picture("profile-header", identity, SITE) + "<br>",
+        '<a href="https://sngmng6506.github.io/">Website</a>&ensp;·&ensp;'
         '<a href="https://lifes-ng.tistory.com/">Tistory</a>&ensp;·&ensp;'
         '<a href="https://velog.io/@sngmng6506/posts">Velog</a>&ensp;·&ensp;'
         '<a href="https://www.linkedin.com/in/sangmyeong-lee-a6a202268/">LinkedIn</a></p>',
