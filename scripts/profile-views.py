@@ -1,10 +1,4 @@
-"""Record the komarev profile view total and render daily views as an SVG.
-
-komarev.com only exposes a cumulative counter, and every request (including
-this script's own fetch) increments it. Each run stores the returned total;
-daily views are the difference between consecutive runs minus one for the
-script's own hit, assigned to the KST day before the run.
-"""
+"""Record the Komarev counter and plot daily changes using KST sample dates."""
 import json
 import re
 import sys
@@ -33,69 +27,109 @@ def fetch_total() -> int:
     return max(numbers)
 
 
-def daily_views(history: list[dict]) -> dict[str, int]:
-    days: dict[str, int] = {}
+def daily_views(history: list[dict]) -> tuple[dict[str, int], set[str]]:
+    """Use the first sample on each KST date as a boundary.
+
+    Each interval is labelled with its starting date, not an exact midnight
+    count. Extra same-day reads belong to the open interval. When just one
+    boundary is missing, show both days as estimates and preserve the sum.
+    Resets and longer outages leave a gap, never an invented zero.
+    """
+    days, estimated = {}, set()
+    if not history:
+        return days, estimated
+    start = previous = sample_time(history[0])
+    count = 0
+    reset = False
     for prev, cur in zip(history, history[1:]):
-        delta = cur["total"] - prev["total"] - 1  # minus this run's own fetch
-        if delta < 0:  # counter reset or anomaly
+        at = sample_time(cur)
+        if at < previous:
+            raise ValueError("Counter history must be chronological")
+        previous = at
+        increase = cur["total"] - prev["total"]
+        if increase < 0:
+            reset = True
+        # The collector may add a hit. Equal totals still give a valid zero.
+        count += max(0, increase - 1)
+        span = (at.date() - start.date()).days
+        if not span:
             continue
-        at = datetime.fromisoformat(cur["at"]).astimezone(KST)
-        elapsed = at - datetime.fromisoformat(prev["at"]).astimezone(KST)
-        # Spread over the days covered when a scheduled run was skipped.
-        n = max(1, round(elapsed / timedelta(days=1)))
-        last = (at - timedelta(days=1)).date()
-        for k in range(n):
-            share = delta // n + (1 if k < delta % n else 0)
-            day = (last - timedelta(days=k)).isoformat()
-            days[day] = days.get(day, 0) + share
-    return days
+        if not reset and span == 1:
+            days[start.date().isoformat()] = count
+        elif not reset and span == 2:
+            for offset, share in enumerate((count // 2, count - count // 2)):
+                key = (start.date() + timedelta(days=offset)).isoformat()
+                days[key] = share
+                estimated.add(key)
+        start, count, reset = at, 0, False
+    return days, estimated
 
 
-def render(days: dict[str, int], today: datetime) -> str:
-    end = today.date() - timedelta(days=1)
-    rows = [(end - timedelta(days=DAYS - 1 - i)) for i in range(DAYS)]
+def sample_time(record: dict) -> datetime:
+    at = datetime.fromisoformat(record["at"])
+    if at.tzinfo is None:
+        raise ValueError("Sample timestamp requires a timezone")
+    return at.astimezone(KST)
+
+
+def render(history: list[dict], today: datetime) -> str:
+    days, estimated = daily_views(history)
+    end = today.astimezone(KST).date() - timedelta(days=1)
+    first = end - timedelta(days=DAYS - 1)
+    if history:
+        first = max(first, min(end, sample_time(history[0]).date()))
+    rows = [first + timedelta(days=i) for i in range((end - first).days + 1)]
     values = [days.get(d.isoformat()) for d in rows]
-    left, right, top, bottom = 30, 982, 35, 118
+    left, right, top, bottom = 34, 842, 48, 143
     maximum = max([1] + [v for v in values if v is not None])
-    x = lambda i: left + i * (right - left) / (DAYS - 1)
-    y = lambda v: bottom - v / maximum * (bottom - top)
 
-    path, connected = [], False
-    for i, v in enumerate(values):
-        if v is None:
+    def x(i):
+        return left + i * (right - left) / max(1, len(rows) - 1)
+
+    def y(v):
+        return bottom - v / maximum * (bottom - top)
+
+    path, marks, labels = [], [], []
+    connected = False
+    for i, (day, value) in enumerate(zip(rows, values)):
+        key = day.isoformat()
+        if value is None:
             connected = False
+            marks.append(f'<path class="missing" d="M{x(i)-2.5:.2f} {bottom}h5"><title>{key} · No data</title></path>')
             continue
-        path.append(f"{'L' if connected else 'M'}{x(i):.2f},{y(v):.2f}")
+        path.append(f"{'L' if connected else 'M'}{x(i):.2f},{y(value):.2f}")
         connected = True
-    dots = "".join(
-        f'<circle cx="{x(i):.2f}" cy="{y(v):.2f}" r="1.8" class="dot"/>'
-        for i, v in enumerate(values) if v
-    )
-    day_ticks = "".join(
-        f'<line x1="{x(i):.2f}" y1="118" x2="{x(i):.2f}" y2="121" class="grid" opacity=".4"/>'
-        for i in range(DAYS)
-    )
-    labels = "".join(
-        f'<text x="{x(i):.2f}" y="141" text-anchor="middle">{d.month}/{d.day}</text>'
-        for i, d in enumerate(rows) if i % 14 == 0 or i == DAYS - 1
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="150" viewBox="0 0 1000 150" role="img" aria-labelledby="title desc">
-<title id="title">Daily profile views</title>
-<desc id="desc">Profile page views per KST day over the last {DAYS} days, from the difference of a cumulative hit counter. Days without data are left blank.</desc>
+        kind = "estimate" if key in estimated else "dot"
+        note = " · Split estimate" if key in estimated else ""
+        marks.append(
+            f'<circle cx="{x(i):.2f}" cy="{y(value):.2f}" r="3.1" class="{kind}">'
+            f'<title>{key} · {value}{note}</title></circle>'
+        )
+    ticks = min(7, len(rows))
+    for j in range(ticks):
+        i = round(j * (len(rows) - 1) / max(1, ticks - 1))
+        labels.append(f'<text x="{x(i):.2f}" y="166" text-anchor="middle">{rows[i]:%m/%d}</text>')
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="864" height="182" viewBox="0 0 864 182" role="img" aria-labelledby="title desc">
+<title id="title">Daily profile views · KST</title>
+<desc id="desc">Changes between first daily counter samples, labelled by the starting date in Korea. Hollow dots split a two-day total. Missing data breaks the line.</desc>
 <style>
-text{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;font-size:11px;fill:#6e7781}}
-.heading{{font-size:12px;font-weight:600;fill:#57606a}}
+text{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;font-size:13px;fill:#596777}}
+.heading{{font-size:16px;font-weight:600;fill:#34475a}}
 .grid{{stroke:#d8dee4;stroke-width:1}}
-.line{{fill:none;stroke:#318b9e;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}}
-.dot{{fill:#318b9e;stroke:#fff;stroke-width:1}}
-@media(prefers-color-scheme:dark){{text{{fill:#8b949e}}.heading{{fill:#b1bac4}}.grid{{stroke:#30363d}}.line{{stroke:#65b7c6}}.dot{{fill:#65b7c6;stroke:#0d1117}}}}
+.line{{fill:none;stroke:#307b96;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}}
+.dot{{fill:#307b96;stroke:#fff;stroke-width:1}}
+.estimate{{fill:#fff;stroke:#307b96;stroke-width:1.8}}
+.missing{{stroke:#89939e;stroke-width:2;stroke-linecap:round}}
+@media(prefers-color-scheme:dark){{text{{fill:#a7b4c2}}.heading{{fill:#d1d9e0}}.grid{{stroke:#30363d}}.line{{stroke:#81c8dc}}.dot{{fill:#81c8dc;stroke:#0d1117}}.estimate{{fill:#0d1117;stroke:#81c8dc}}}}
 </style>
-<text x="30" y="15" class="heading">DAILY PROFILE VIEWS</text>
-<text x="982" y="15" text-anchor="end">Last {DAYS} days · KST</text>
-<line x1="30" y1="35" x2="982" y2="35" class="grid" stroke-dasharray="2 4" opacity=".55"/>
-<line x1="30" y1="118" x2="982" y2="118" class="grid"/>
-<text x="20" y="39" text-anchor="end">{maximum}</text><text x="20" y="122" text-anchor="end">0</text>
-<path d="{' '.join(path)}" class="line"/>{dots}{day_ticks}{labels}
+<text x="20" y="21" class="heading">Daily profile views</text>
+<circle cx="236" cy="17" r="3.1" class="estimate"/><text x="246" y="21">Split estimate</text>
+<path d="M351 17h5" class="missing"/><text x="364" y="21">No data</text>
+<text x="844" y="21" text-anchor="end">{first:%Y-%m-%d} – {end:%Y-%m-%d} · KST</text>
+<path d="M{left} {top}H{right}" class="grid" stroke-dasharray="2 4"/>
+<path d="M{left} {bottom}H{right}" class="grid"/>
+<text x="25" y="{top+4}" text-anchor="end">{maximum}</text><text x="25" y="{bottom+4}" text-anchor="end">0</text>
+<path d="{' '.join(path)}" class="line"/>{''.join(marks)}{''.join(labels)}
 </svg>
 """
 
@@ -103,12 +137,19 @@ text{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;fon
 def main() -> None:
     history = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
     now = datetime.now(timezone.utc)
-    if "--render-only" not in sys.argv:
-        history.append({"at": now.isoformat(timespec="seconds"), "total": fetch_total()})
+    collect = "--render-only" not in sys.argv
+    if collect and history and sample_time(history[-1]).date() == now.astimezone(KST).date():
+        collect = False
+    if collect:
+        total = fetch_total()
+        now = datetime.now(timezone.utc)
+        history.append({"at": now.isoformat(timespec="seconds"), "total": total})
+    graph = render(history, now)
     HISTORY.parent.mkdir(parents=True, exist_ok=True)
-    HISTORY.write_text(json.dumps(history, indent=1) + "\n")
-    GRAPH.write_text(render(daily_views(history), now.astimezone(KST)))
-    print(f"entries={len(history)} latest_total={history[-1]['total'] if history else None}")
+    if collect:
+        HISTORY.write_text(json.dumps(history, indent=1) + "\n")
+    GRAPH.write_text(graph)
+    print(f"collected={collect} entries={len(history)} latest_total={history[-1]['total'] if history else None}")
 
 
 if __name__ == "__main__":

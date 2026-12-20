@@ -1,0 +1,84 @@
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+from xml.etree import ElementTree as ET
+
+spec = importlib.util.spec_from_file_location(
+    "profile_views", Path(__file__).resolve().parents[1] / "scripts/profile-views.py"
+)
+views = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(views)
+
+
+def sample(day, total, hour=9):
+    stamp = datetime(2026, 12, day, hour, tzinfo=views.KST).astimezone(timezone.utc)
+    return {"at": stamp.isoformat(), "total": total}
+
+
+def graph(history, day):
+    today = datetime(2026, 12, day, tzinfo=views.KST)
+    return ET.fromstring(views.render(history, today))
+
+
+class ProfileViewTests(unittest.TestCase):
+    def test_equal_counter_and_collector_only_are_zero_points(self):
+        history = [sample(18, 560), sample(19, 560), sample(20, 561)]
+        self.assertEqual(views.daily_views(history), ({"2026-12-18": 0, "2026-12-19": 0}, set()))
+        svg = graph(history, 20)
+        self.assertEqual(len(svg.findall(".//{*}circle[@class='dot']")), 2)
+
+    def test_kst_short_interval_across_midnight(self):
+        history = [sample(10, 481, 23), sample(11, 486, 0)]
+        self.assertEqual(views.daily_views(history), ({"2026-12-10": 4}, set()))
+
+    def test_missing_boundary_marks_both_estimates_and_preserves_total(self):
+        history = [sample(10, 481, 23), sample(12, 501, 0)]
+        days, estimated = views.daily_views(history)
+        self.assertEqual(days, {"2026-12-10": 9, "2026-12-11": 10})
+        self.assertEqual(estimated, set(days))
+        self.assertEqual(len(graph(history, 12).findall(".//{*}circle[@class='estimate']/{*}title")), 2)
+
+    def test_repeated_reads_stay_in_their_open_interval(self):
+        history = [sample(19, 560), sample(20, 567), sample(20, 575, 21),
+                   sample(20, 579, 22), sample(21, 585, 0)]
+        self.assertEqual(views.daily_views(history[:-1])[0], {"2026-12-19": 6})
+        self.assertEqual(views.daily_views(history)[0], {"2026-12-19": 6, "2026-12-20": 15})
+
+    def test_reset_and_long_gap_break_the_line(self):
+        history = [sample(1, 3), sample(2, 10), sample(3, 1), sample(4, 5), sample(7, 30)]
+        self.assertEqual(views.daily_views(history)[0], {"2026-12-01": 6, "2026-12-03": 3})
+        svg = graph(history, 7)
+        self.assertEqual(svg.find(".//{*}path[@class='line']").get('d').count('M'), 2)
+        self.assertEqual(len(svg.findall(".//{*}path[@class='missing']/{*}title")), 4)
+
+    def test_history_window(self):
+        start = datetime(2026, 1, 1, tzinfo=views.KST)
+        h = [{"at": (start + timedelta(days=i)).isoformat(), "total": i*2} for i in range(101)]
+        svg = ET.fromstring(views.render(h, start + timedelta(days=100)))
+        self.assertEqual(len(svg.findall(".//{*}circle[@class='dot']")), 90)
+
+    def test_push_and_same_day_retry_do_not_poll_or_mutate_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            h, g = Path(tmp)/"history.json", Path(tmp)/"daily.svg"
+            with patch.object(views, "HISTORY", h), patch.object(views, "GRAPH", g), \
+                    patch.object(views, "fetch_total", return_value=21) as fetch:
+                h.write_text(json.dumps([sample(1, 20)]))
+                with patch.object(sys, "argv", ["script", "--render-only"]):
+                    views.main()
+                    fetch.assert_not_called()
+                h.write_text(json.dumps([{"at": datetime.now(timezone.utc).isoformat(), "total": 20}]))
+                before = h.read_bytes()
+                with patch.object(sys, "argv", ["script"]):
+                    views.main()
+                    fetch.assert_not_called()
+                self.assertEqual(h.read_bytes(), before)
+                ET.parse(g)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/profile-views.yml', 'scripts/profile-views.py', 'scripts/sync-profile.py']
+    paths: ['.github/workflows/profile-views.yml', 'scripts/profile-views.py', 'scripts/sync-profile.py', 'tests/test_profile_views.py']
 
 permissions:
   contents: write
@@ -30,9 +30,18 @@ jobs:
           ref: main
           path: profile
 
-      - name: Record komarev total and render daily views
+      - name: Test daily view aggregation
+        working-directory: profile
+        run: python -m unittest discover -s tests -p 'test_profile_views.py'
+
+      - name: Refresh daily views
         working-directory: data
-        run: python ../profile/scripts/profile-views.py
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python ../profile/scripts/profile-views.py --render-only
+          else
+            python ../profile/scripts/profile-views.py
+          fi
 
       - name: Save data and graph
         working-directory: data
