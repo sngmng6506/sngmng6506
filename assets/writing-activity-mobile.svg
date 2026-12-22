@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200" role="img" aria-labelledby="title desc">
 <title id="title">Monthly writing activity</title>
-<desc id="desc">48 recorded posts, 2026-01 to 2026-12; 43 Research Notes and 5 Engineering Notes.</desc>
+<desc id="desc">49 recorded posts, 2026-01 to 2026-12; 44 Research Notes and 5 Engineering Notes.</desc>
 <style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#596777}@media(prefers-color-scheme:dark){text{fill:#adbac7}}</style>
-<text x="2" y="23" font-size="16" font-weight="600">48 posts</text>
+<text x="2" y="23" font-size="16" font-weight="600">49 posts</text>
 <text x="357" y="23" font-size="13" text-anchor="end">2026-01 – 2026-12</text>
 <circle cx="7" cy="47" r="4" fill="#307b96"/>
-<text x="18" y="52" font-size="13">Research Notes · 43</text>
+<text x="18" y="52" font-size="13">Research Notes · 44</text>
 <circle cx="164" cy="47" r="4" fill="#90b8c6"/>
 <text x="175" y="52" font-size="13">Engineering Notes · 5</text>
 <path d="M3 170H357" stroke="#8c959f" stroke-opacity=".4"/>
@@ -57,6 +57,8 @@
 <text x="312.75" y="149.46" font-size="13" text-anchor="middle">4</text>
 <text x="312.75" y="191" font-size="13" text-anchor="middle">Nov</text>
 </g>
-<g><title>2026-12: 0 recorded posts</title>
+<g><title>2026-12: 1 recorded posts</title>
+<rect x="332.81" y="166.62" width="18.88" height="3.38" rx="2" fill="#307b96"/>
+<text x="342.25" y="159.62" font-size="13" text-anchor="middle">1</text>
 </g>
 </svg>
