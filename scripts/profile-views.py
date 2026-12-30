@@ -86,11 +86,10 @@ def render(history: list[dict], today: datetime, mobile: bool = False) -> str:
     peak = max(shown, key=lambda d: days[d], default=None)
     maximum = max(1, days[peak]) if peak else 1
 
-    width, height = (360, 190) if mobile else (840, 200)
-    top, bottom = 74, height - 30
+    width, height = (360, 174) if mobile else (840, 184)
+    top, bottom = 58, height - 30
     step = width / len(rows)
     bar = min(14, step - (1 if step < 5 else 2))
-    estimates = any(d in estimated for d in shown)
 
     def left(i):
         return step * i + (step - bar) / 2
@@ -119,27 +118,21 @@ def render(history: list[dict], today: datetime, mobile: bool = False) -> str:
         if (following - i) * step > 34:
             labels.append(f'<text x="{step*i:.2f}" y="{bottom+21}">{rows[i]:%b}</text>')
     caption = f"views in {len(rows)} days"
-    note = "Paler bars split a two-day count" if estimates else ""
-    note_at = f'x="0" y="{height+14}"' if mobile else f'x="{width}" y="32" text-anchor="end"'
-    if mobile and note:
-        height += 20
-    note = f'<text {note_at}>{note}</text>' if note else ""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height+14}" viewBox="0 -14 {width} {height+14}" role="img" aria-labelledby="title desc">
 <title id="title">{total} {caption}</title>
 <desc id="desc">Daily profile views from {first} to {end} in Korean time, peaking at {maximum}. Paler bars split a two-day count evenly. Days without data are left empty.</desc>
 <style>
 text{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:{13 if mobile else 14}px;fill:#59636e}}
-.total{{font-size:32px;font-weight:600;fill:#1f2328}}
-.caption{{font-size:16px}}
+.total{{font-weight:600;fill:#1f2328}}
 .day,.estimate{{fill:#3a7763}}
 .estimate{{fill-opacity:.45}}
 .base{{stroke:#d1d9e0}}
 @media(prefers-color-scheme:dark){{text{{fill:#9198a1}}.total{{fill:#f0f6fc}}.day,.estimate{{fill:#7fb4a0}}.base{{stroke:#3d444d}}}}
 </style>
-<text x="0" y="32"><tspan class="total">{total}</tspan><tspan class="caption" dx="8">{caption}</tspan></text>
+<text x="0" y="16"><tspan class="total">{total}</tspan> {caption}</text>
 {"".join(marks)}
 <path class="base" d="M0 {bottom+.5}H{width}"/>
-{"".join(labels)}{note}
+{"".join(labels)}
 </svg>
 """
 
