@@ -124,7 +124,7 @@ def render(history: list[dict], today: datetime, mobile: bool = False) -> str:
     if mobile and note:
         height += 20
     note = f'<text {note_at}>{note}</text>' if note else ""
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height+14}" viewBox="0 -14 {width} {height+14}" role="img" aria-labelledby="title desc">
 <title id="title">{total} {caption}</title>
 <desc id="desc">Daily profile views from {first} to {end} in Korean time, peaking at {maximum}. Paler bars split a two-day count evenly. Days without data are left empty.</desc>
 <style>
