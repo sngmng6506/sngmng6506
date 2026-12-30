@@ -63,14 +63,15 @@ jobs:
           import os, pathlib, re
           p = pathlib.Path("README.md")
           text = p.read_text()
-          badge = '<img src="https://komarev.com/ghpvc/?username=sngmng6506&label=Profile%20views&color=888888" alt="Profile views">'
+          # Loading this image is what counts a visit; the chart below shows the result.
+          badge = '<img src="https://komarev.com/ghpvc/?username=sngmng6506" width="1" height="1" alt="">'
           root = f'https://raw.githubusercontent.com/sngmng6506/sngmng6506/{os.environ["GRAPH_COMMIT"]}/views'
           graph = (
               '<picture><source media="(max-width: 560px), (min-width: 768px) and (max-width: 960px)" '
               f'srcset="{root}/daily-mobile.svg">'
               f'<img src="{root}/daily.svg" alt="Daily profile views" width="100%"></picture>'
           )
-          block = "<!-- daily-repository-views -->\n" + badge + "\n\n" + graph + "\n<!-- /daily-repository-views -->"
+          block = "<!-- daily-repository-views -->\n" + graph + badge + "\n<!-- /daily-repository-views -->"
           pattern = r"<!-- daily-repository-views -->.*?<!-- /daily-repository-views -->"
           if len(re.findall(pattern, text, flags=re.S)) != 1:
               raise ValueError("Expected one profile views block")

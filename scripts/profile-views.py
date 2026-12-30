@@ -3,7 +3,7 @@ import json
 import re
 import sys
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 USERNAME = "sngmng6506"
@@ -78,62 +78,68 @@ def render(history: list[dict], today: datetime, mobile: bool = False) -> str:
     first = end - timedelta(days=DAYS - 1)
     if history:
         first = max(first, min(end, sample_time(history[0]).date()))
+    shown = [d for d in days if first.isoformat() <= d <= end.isoformat()]
+    if shown:  # The newest day is only complete after the next sample.
+        end = date.fromisoformat(max(shown))
     rows = [first + timedelta(days=i) for i in range((end - first).days + 1)]
-    values = [days.get(d.isoformat()) for d in rows]
-    width, height = (360, 200) if mobile else (840, 212)
-    maximum = max([1] + [v for v in values if v is not None])
+    total = sum(days[d] for d in shown)
+    peak = max(shown, key=lambda d: days[d], default=None)
+    maximum = max(1, days[peak]) if peak else 1
 
-    left = max(27, 9 * len(str(maximum)) + 8)
-    right, top, bottom = width - 22, 77, height - 30
-    radius = min(3.1, .35 * (right - left) / max(1, len(rows) - 1))
+    width, height = (360, 190) if mobile else (840, 200)
+    top, bottom = 74, height - 30
+    step = width / len(rows)
+    bar = min(14, step - (1 if step < 5 else 2))
+    estimates = any(d in estimated for d in shown)
 
-    def x(i):
-        return left + i * (right - left) / max(1, len(rows) - 1)
+    def left(i):
+        return step * i + (step - bar) / 2
 
-    def y(v):
-        return bottom - v / maximum * (bottom - top)
-
-    path, marks, labels = [], [], []
-    connected = False
-    for i, (day, value) in enumerate(zip(rows, values)):
+    marks, labels = [], []
+    for i, day in enumerate(rows):
         key = day.isoformat()
-        if value is None:
-            connected = False
-            marks.append(f'<path class="missing" d="M{x(i)-2.5:.2f} {bottom}h5"><title>{key} · No data</title></path>')
+        if key not in days:
+            marks.append(f'<g class="missing"><title>{key}: no data</title></g>')
             continue
-        path.append(f"{'L' if connected else 'M'}{x(i):.2f},{y(value):.2f}")
-        connected = True
-        kind = "estimate" if key in estimated else "dot"
-        note = " · Split estimate" if key in estimated else ""
+        value = days[key]
+        kind = "estimate" if key in estimated else "day"
+        note = " (half of a two-day count)" if key in estimated else ""
+        h = value / maximum * (bottom - top)
+        r = min(2.5, bar / 2, h)
         marks.append(
-            f'<circle cx="{x(i):.2f}" cy="{y(value):.2f}" r="{radius:.2f}" class="{kind}">'
-            f'<title>{key} · {value}{note}</title></circle>'
+            f'<path class="{kind}" d="M{left(i):.2f} {bottom}v{r-h:.2f}q0 {-r:.2f} {r:.2f} {-r:.2f}'
+            f'h{bar-2*r:.2f}q{r:.2f} 0 {r:.2f} {r:.2f}v{h-r:.2f}z"><title>{key}: {value}{note}</title></path>'
         )
-    ticks = min(4 if mobile else 7, len(rows))
-    for j in range(ticks):
-        i = round(j * (len(rows) - 1) / max(1, ticks - 1))
-        labels.append(f'<text x="{x(i):.2f}" y="{bottom+21}" text-anchor="middle">{rows[i]:%m/%d}</text>')
+        if key == peak and value:
+            x = min(max(left(i) + bar / 2, 10), width - 10)
+            labels.append(f'<text x="{x:.2f}" y="{top-7}" text-anchor="middle">{value}</text>')
+    # Name each month under its first shown day; skip a stub too short for its name.
+    starts = [i for i, day in enumerate(rows) if i == 0 or day.day == 1]
+    for i, following in zip(starts, [*starts[1:], len(rows)]):
+        if (following - i) * step > 34:
+            labels.append(f'<text x="{step*i:.2f}" y="{bottom+21}">{rows[i]:%b}</text>')
+    caption = f"views in {len(rows)} days"
+    note = "Paler bars split a two-day count" if estimates else ""
+    note_at = f'x="0" y="{height+14}"' if mobile else f'x="{width}" y="32" text-anchor="end"'
+    if mobile and note:
+        height += 20
+    note = f'<text {note_at}>{note}</text>' if note else ""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">
-<title id="title">Daily profile views · KST</title>
-<desc id="desc">Changes between first daily counter samples, labelled by the starting date in Korea. Hollow dots split a two-day total. Missing data breaks the line.</desc>
+<title id="title">{total} {caption}</title>
+<desc id="desc">Daily profile views from {first} to {end} in Korean time, peaking at {maximum}. Paler bars split a two-day count evenly. Days without data are left empty.</desc>
 <style>
-text{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;font-size:{13 if mobile else 14}px;fill:#596777}}
-.heading{{font-size:16px;font-weight:600;fill:#596777}}
-.grid{{stroke:#d8dee4;stroke-width:1}}
-.line{{fill:none;stroke:#307b96;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}}
-.dot{{fill:#307b96;stroke:#fff;stroke-width:1}}
-.estimate{{fill:#fff;stroke:#307b96;stroke-width:1.8}}
-.missing{{stroke:#89939e;stroke-width:2;stroke-linecap:round}}
-@media(prefers-color-scheme:dark){{text{{fill:#a7b4c2}}.heading{{fill:#d1d9e0}}.grid{{stroke:#30363d}}.line{{stroke:#81c8dc}}.dot{{fill:#81c8dc;stroke:#0d1117}}.estimate{{fill:#0d1117;stroke:#81c8dc}}}}
+text{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:{13 if mobile else 14}px;fill:#59636e}}
+.total{{font-size:32px;font-weight:600;fill:#1f2328}}
+.caption{{font-size:16px}}
+.day,.estimate{{fill:#3a7763}}
+.estimate{{fill-opacity:.45}}
+.base{{stroke:#d1d9e0}}
+@media(prefers-color-scheme:dark){{text{{fill:#9198a1}}.total{{fill:#f0f6fc}}.day,.estimate{{fill:#7fb4a0}}.base{{stroke:#3d444d}}}}
 </style>
-<text x="2" y="23" class="heading">Daily profile views</text>
-<text x="{width-3}" y="23" text-anchor="end">{first:%m/%d} – {end:%m/%d} · KST</text>
-<circle cx="7" cy="47" r="3.5" class="estimate"/><text x="18" y="52">Split estimate</text>
-<path d="M{161 if mobile else 187} 47h6" class="missing"/><text x="{175 if mobile else 201}" y="52">No data</text>
-<path d="M{left} {top}H{right}" class="grid" stroke-dasharray="2 4"/>
-<path d="M{left} {bottom}H{right}" class="grid"/>
-<text x="{left-6}" y="{top+4}" text-anchor="end">{maximum}</text><text x="{left-6}" y="{bottom+4}" text-anchor="end">0</text>
-<path d="{' '.join(path)}" class="line"/>{''.join(marks)}{''.join(labels)}
+<text x="0" y="32"><tspan class="total">{total}</tspan><tspan class="caption" dx="8">{caption}</tspan></text>
+{"".join(marks)}
+<path class="base" d="M0 {bottom+.5}H{width}"/>
+{"".join(labels)}{note}
 </svg>
 """
 
