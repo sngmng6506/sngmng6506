@@ -76,17 +76,17 @@ jobs:
               raise ValueError("Expected one profile views block")
           p.write_text(re.sub(pattern, lambda _: block, text, flags=re.S))
 
-      - name: Refresh portfolio summary and writing activity
+      - name: Refresh portfolio summary
         working-directory: profile
         continue-on-error: true
         run: python scripts/sync-profile.py
 
-      - name: Save README and profile graphics
+      - name: Save README
         working-directory: profile
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md assets/writing-activity.svg assets/writing-activity-mobile.svg
+          git add README.md
           if ! git diff --cached --quiet; then
             git commit -m "Refresh profile activity dashboard"
             git pull --rebase origin main
