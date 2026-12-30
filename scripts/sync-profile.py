@@ -21,6 +21,13 @@ RAW = "https://raw.githubusercontent.com/sngmng6506/sngmng6506.github.io/main/"
 START = "<!-- portfolio-summary -->"
 END = "<!-- /portfolio-summary -->"
 SEOUL = dt.timezone(dt.timedelta(hours=9))
+
+# Hand-written copy. Name, role and employer come from the portfolio.
+INTERESTS = "interested in industrial AI and trustworthy machine learning"
+LINKS = ('<a href="https://sngmng6506.github.io/">Website</a>&emsp;'
+         '<a href="https://lifes-ng.tistory.com/">Research Notes</a>&emsp;'
+         '<a href="https://velog.io/@sngmng6506/posts">Engineering Notes</a>&emsp;'
+         '<a href="https://www.linkedin.com/in/sangmyeong-lee-a6a202268/">LinkedIn</a>')
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
@@ -67,31 +74,35 @@ def portfolio(home):
 
 
 def picture(asset, alt, href):
-    mobile = f"https://raw.githubusercontent.com/sngmng6506/sngmng6506/main/assets/{asset}-mobile.svg?v=4"
+    mobile = f"https://raw.githubusercontent.com/sngmng6506/sngmng6506/main/assets/{asset}-mobile.svg?v=5"
     return (f'<a href="{href}"><picture>'
             f'<source media="(max-width: 560px), (min-width: 768px) and (max-width: 960px)" srcset="{mobile}">'
-            f'<img src="assets/{asset}.svg?v=4" alt="{html.escape(alt, quote=True)}" width="100%">'
+            f'<img src="assets/{asset}.svg?v=5" alt="{html.escape(alt, quote=True)}" width="100%">'
+            '</picture></a>')
+
+
+def banner():
+    """Static artwork from build-header.py; GitHub picks the file matching its own theme."""
+    return (f'<a href="{SITE}"><picture>'
+            '<source media="(prefers-color-scheme: dark)" srcset="assets/models-dark.svg">'
+            '<img src="assets/models-light.svg" alt="Many different models that fit the same data points" width="100%">'
             '</picture></a>')
 
 
 def summary(data, views):
-    name, role, focus, _, entries = data
-    identity = f"{name} — {role} — {focus}"
-    career = " / ".join(
-        f'{e["institution"]} · {e["qualifier"]} · {e["dates"]}' for e in entries
-    )
+    name, role, _, employer, _ = data
     return "\n".join([
         START,
-        "<p>" + picture("profile-header", identity, SITE) + "<br>",
-        '<a href="https://sngmng6506.github.io/">Website</a>&ensp;·&ensp;'
-        '<a href="https://lifes-ng.tistory.com/">Tistory</a>&ensp;·&ensp;'
-        '<a href="https://velog.io/@sngmng6506/posts">Velog</a>&ensp;·&ensp;'
-        '<a href="https://www.linkedin.com/in/sangmyeong-lee-a6a202268/">LinkedIn</a></p>',
+        banner(),
         "",
-        picture("career-timeline", career, SITE + "#timeline"),
+        f"# {html.escape(name)}",
+        "",
+        f"{html.escape(role)} at {html.escape(employer)}, {INTERESTS}.",
+        "",
+        LINKS,
         "",
         "<details>",
-        "<summary>Writing activity &amp; profile views</summary>",
+        "<summary>Writing activity and profile views</summary>",
         "",
         picture("writing-activity", "Monthly posts by blog", SITE + "#writing-activity"),
         "",
@@ -100,74 +111,6 @@ def summary(data, views):
         "</details>",
         END,
     ])
-
-
-def svg_start(width, height, title):
-    return [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img">',
-        f'<title>{html.escape(title)}</title>',
-        """<style>
-        text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#1f2933}
-        .name{font-weight:650;letter-spacing:-.7px}
-        .muted{fill:#596777}.accent{fill:#226c89}.line{stroke:#d7dfe6}
-        .mesh{stroke:#276886;fill:none;stroke-linejoin:round}
-        @media(prefers-color-scheme:dark){
-          text{fill:#e6edf3}.muted{fill:#a7b4c2}.accent{fill:#81c8dc}
-          .line{stroke:#303943}.mesh{stroke:#83cbdf}
-        }</style>""",
-    ]
-
-
-def surface():
-    # Project a pair of smooth peaks onto a small isometric grid.
-    def point(u, v):
-        z = (76 * math.exp(-((u - .39)**2 / .037 + (v - .49)**2 / .061))
-             + 44 * math.exp(-((u - .74)**2 / .021 + (v - .31)**2 / .048)))
-        return f"{(155 + 169*u - 146*v):.1f},{(53 + 41*u + 57*v - z):.1f}"
-
-    paths = []
-    for direction in range(2):
-        for i in range(19):
-            t = i / 18
-            pts = [point(t, j / 48) if direction else point(j / 48, t)
-                   for j in range(49)]
-            paths.append(f'<path opacity="{.26 if direction else .72}" d="M{" ".join(pts)}"/>')
-    return '<g class="mesh" stroke-width="1.18">' + "\n".join(paths) + "</g>"
-
-
-def header(data, mobile=False):
-    name, role, focus, _, _ = data
-    width, height = (360, 88) if mobile else (840, 100)
-    svg = svg_start(width, height, f"{name} · {role} · {focus}")
-    transform = "translate(263 0) scale(.29)" if mobile else "translate(636 -7) scale(.625)"
-    svg.extend([
-        f'<g transform="{transform}">{surface()}</g>',
-        f'<text class="name" x="0" y="{28 if mobile else 34}" font-size="{26 if mobile else 34}">{html.escape(name)}</text>',
-        f'<text class="accent" x="1" y="{56 if mobile else 65}" font-size="{16 if mobile else 18}" font-weight="600">{html.escape(role)}</text>',
-        f'<text class="muted" x="1" y="{79 if mobile else 90}" font-size="{14 if mobile else 16}">{html.escape(focus)}</text>',
-        "</svg>",
-    ])
-    return "\n".join(svg) + "\n"
-
-
-def career_timeline(entries, mobile=False):
-    width, spacing = (360, 58) if mobile else (840, 42)
-    height = (14 if mobile else 12) + spacing * len(entries)
-    svg = svg_start(width, height, "Work and education")
-    svg.append(f'<path class="line" d="M0 1H{width} M0 {height-1}H{width}"/>')
-    first = 25 if mobile else 27
-    svg.append(f'<path class="line" d="M7 {first}v{(len(entries)-1)*spacing}" stroke-width="1.5"/>')
-    for i, entry in enumerate(entries):
-        y = first + i * spacing
-        active = entry["dates"].endswith("Present")
-        if active:
-            svg.append(f'<circle class="accent" cx="7" cy="{y}" r="7" opacity=".13"/>')
-        svg.append(f'<circle class="{"accent" if active else "muted"}" cx="7" cy="{y}" r="{3.8 if active else 2.8}"/>')
-        svg.append(f'<text x="24" y="{y+5}" font-size="16" font-weight="600">{html.escape(entry["institution"])}</text>')
-        sub_x, sub_y = (24, y+26) if mobile else (380, y+5)
-        svg.append(f'<text class="muted" x="{sub_x}" y="{sub_y}" font-size="{14 if mobile else 15}">{html.escape(entry["qualifier"])}</text>')
-        svg.append(f'<text class="muted" text-anchor="end" x="{width-3}" y="{sub_y}" font-size="{14 if mobile else 15}" style="font-variant-numeric:tabular-nums">{html.escape(entry["dates"])}</text>')
-    return "\n".join([*svg, "</svg>", ""])
 
 
 def chart(snapshot, today, mobile=False):
@@ -196,7 +139,7 @@ def chart(snapshot, today, mobile=False):
     left, right, baseline, plot_height = 3, width - 3, height - 30, height - 112
     step = (right - left) / len(months)
     bar_width = min(42, step * 0.64)
-    colors = {"tistory": "#307b96", "velog": "#90b8c6"}
+    colors = {"tistory": "#2c7a5b", "velog": "#9ccab4"}
     latest_month = dt.date(last // 12, last % 12 + 1, 1)
     first_month = dt.date(first // 12, first % 12 + 1, 1)
     lines = [
@@ -250,8 +193,6 @@ def refresh(root, home, snapshot, today):
     block = summary(data, views.group(0))
     old = re.sub(view_pattern, "", old, flags=re.S).rstrip() + "\n"
     image = chart(snapshot, today)
-    banner = header(data)
-    timeline = career_timeline(data[-1])
     pattern = re.escape(START) + r".*?" + re.escape(END)
     if re.search(pattern, old, re.S):
         new = re.sub(pattern, lambda _: block, old, count=1, flags=re.S)
@@ -264,10 +205,6 @@ def refresh(root, home, snapshot, today):
     asset = root / "assets" / "writing-activity.svg"
     asset.parent.mkdir(parents=True, exist_ok=True)
     asset.write_text(image, encoding="utf-8")
-    (asset.parent / "profile-header.svg").write_text(banner, encoding="utf-8")
-    (asset.parent / "career-timeline.svg").write_text(timeline, encoding="utf-8")
-    (asset.parent / "profile-header-mobile.svg").write_text(header(data, mobile=True), encoding="utf-8")
-    (asset.parent / "career-timeline-mobile.svg").write_text(career_timeline(data[-1], mobile=True), encoding="utf-8")
     (asset.parent / "writing-activity-mobile.svg").write_text(chart(snapshot, today, mobile=True), encoding="utf-8")
     readme.write_text(new, encoding="utf-8")
 
