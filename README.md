@@ -11,9 +11,7 @@ Applied AI Engineer at Hanwha Momentum, interested in industrial AI and trustwor
 <summary>Profile views</summary>
 
 <!-- daily-repository-views -->
-<img src="https://komarev.com/ghpvc/?username=sngmng6506&label=Profile%20views&color=888888" alt="Profile views">
-
-<picture><source media="(max-width: 560px), (min-width: 768px) and (max-width: 960px)" srcset="https://raw.githubusercontent.com/sngmng6506/sngmng6506/763922e27cbbac02420cb69e118046a1831a4126/views/daily-mobile.svg"><img src="https://raw.githubusercontent.com/sngmng6506/sngmng6506/763922e27cbbac02420cb69e118046a1831a4126/views/daily.svg" alt="Daily profile views" width="100%"></picture>
+<picture><source media="(max-width: 560px), (min-width: 768px) and (max-width: 960px)" srcset="https://raw.githubusercontent.com/sngmng6506/sngmng6506/5ba0a0b1bad5eb7670d3c51d03c8d97bf25aab56/views/daily-mobile.svg"><img src="https://raw.githubusercontent.com/sngmng6506/sngmng6506/5ba0a0b1bad5eb7670d3c51d03c8d97bf25aab56/views/daily.svg" alt="Daily profile views" width="100%"></picture><img src="https://komarev.com/ghpvc/?username=sngmng6506" width="1" height="1" alt="">
 <!-- /daily-repository-views -->
 
 </details>
